@@ -33,6 +33,7 @@ import { StickyXScroll } from "@/components/sticky-x-scroll";
 import { GroupTitle, ShowMoreToggle, PREVIEW_COUNT } from "@/components/lead-discovery/group-parts";
 import { AddPersonDialog } from "@/components/lead-discovery/add-person-dialog";
 import api from "@/lib/api";
+import { zeroToFiveLink } from "@/lib/zero-to-five";
 
 export type LeadRow = {
   id: string;
@@ -499,6 +500,22 @@ function LeadTable({ items, actions }: { items: LeadRow[]; actions: LeadActions 
                         className="text-xs text-brand-blue hover:underline"
                       >
                         LinkedIn profile
+                      </a>
+                    )}
+                    {(p ? p.name : l.name) && (
+                      <a
+                        href={zeroToFiveLink({
+                          name: p ? p.name : l.name,
+                          role: p ? p.role : l.role,
+                          company: l.company,
+                          linkedin_url: profileUrl,
+                        })}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="block text-xs text-brand-turquoise hover:underline"
+                        title="Add this person to the interviewee pipeline in 0 to 1 to 5"
+                      >
+                        → 0 to 1 to 5
                       </a>
                     )}
                     {!p && (
