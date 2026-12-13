@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Radar, Search, Loader2, ArrowRight } from "lucide-react";
 import { toast } from "sonner";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -19,10 +19,10 @@ import {
 } from "@/components/ui/select";
 import { MultiSelect } from "@/components/ui/multi-select";
 import { EmptyState } from "@/components/empty-state";
-import { store, useStore } from "@/lib/store";
+import { useStore } from "@/lib/store";
 import { useContextHub } from "@/hooks/use-context-hub";
-import { targetCompanyNames } from "@/lib/context-hub";
-import { ContextHubPanel, HubSourceLabel } from "@/components/lead-discovery/context-hub-panel";
+import { hubSearchValues, searchCompanyNames, type HubSearchValues } from "@/lib/context-hub";
+import { ContextHubPanel } from "@/components/lead-discovery/context-hub-panel";
 import api from "@/lib/api";
 import { ByNameSearch } from "@/components/lead-discovery/by-name-search";
 import { NameSearchLeads, useNameSearchLeads } from "@/components/lead-discovery/name-search-leads";
@@ -32,7 +32,14 @@ import { CollapsibleSection } from "@/components/lead-discovery/collapsible-sect
 import { LeadGroup, useLeadActions, type LeadRow } from "@/components/lead-discovery/lead-group";
 
 export const Route = createFileRoute("/_authenticated/lead-discovery")({
-  head: () => ({ meta: [{ title: "Lead Discovery — Wavelength" }] }),
+  head: () => ({ meta: [
+    { title: "Lead Discovery — Wavelength" },
+    { name: "description", content: "Discover leads using editable Context Hub targeting, company descriptions and name searches." },
+    { property: "og:title", content: "Lead Discovery — Wavelength" },
+    { property: "og:description", content: "Discover leads using editable Context Hub targeting, company descriptions and name searches." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: LeadDiscoveryPage,
 });
 
@@ -52,18 +59,38 @@ type DescriptionMatch = {
 };
 
 function LeadDiscoveryPage() {
-  const icp = useStore((s) => s.icp);
-
-  // Target companies come from the Context Hub. The saved list stays untouched as the fallback
-  // for when the hub does not answer.
+  const savedIcp = useStore((s) => s.icp);
+  const [icp, setIcp] = useState(() => ({ ...savedIcp }));
   const hub = useContextHub();
-  const hubLoadedAt = hub.loadedAt?.getTime() ?? null;
-  const [hubCompanyNames, setHubCompanyNames] = useState<string[] | null>(null);
+  const fallback = { icpText: "", companyText: savedIcp.companyNames.join("\n") };
+  const [baseline, setBaseline] = useState<HubSearchValues>(fallback);
+  const [searchValues, setSearchValues] = useState<HubSearchValues | null>(null);
+  const initialized = useRef(false);
   useEffect(() => {
-    setHubCompanyNames(hubLoadedAt === null ? null : targetCompanyNames(hub.companies));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hubLoadedAt]);
-  const companyNames = hubCompanyNames ?? icp.companyNames;
+    if (hub.loading || initialized.current) return;
+    initialized.current = true;
+    const values = hub.loadedAt ? hubSearchValues(hub.facts, hub.companies) : fallback;
+    setBaseline(values);
+    // An edit made while loading must not be overwritten by a late response.
+    setSearchValues((current) => current ?? values);
+  }, [hub.loading, hub.loadedAt, hub.facts, hub.companies]);
+  const values = searchValues ?? baseline;
+  const companyNames = searchCompanyNames(values.companyText);
+  const resetHubMutation = useMutation({
+    mutationFn: () => hub.reload(),
+    onSuccess: (result) => {
+      if (!result?.ok) {
+        toast.error("Context Hub unavailable — your search edits have been kept.");
+        return;
+      }
+      const fresh = hubSearchValues(result.facts, result.companies);
+      initialized.current = true;
+      setBaseline(fresh);
+      setSearchValues(fresh);
+      setIcp({ ...savedIcp });
+    },
+    onError: () => toast.error("Context Hub unavailable — your search edits have been kept."),
+  });
 
   const [descQuery, setDescQuery] = useState({
     description: "",
@@ -155,6 +182,7 @@ function LeadDiscoveryPage() {
     mutationFn: async () => {
       const r = await api.post("/api/discovery/by-icp", {
         companyNames,
+        icpText: values.icpText,
         jobTitles: icp.titles,
         industries: icp.industries,
         companySizes: icp.companySizes,
@@ -231,7 +259,7 @@ function LeadDiscoveryPage() {
       <CollapsibleSection
         eyebrow="Option 1"
         title="By ICP filters"
-        description="All filters are optional. Used to enrich leads through Sales Navigator. Saved automatically."
+        description="All filters are optional. Changes apply to this search only and do not change Context Hub."
         primaryAction={
           <Button
             size="sm"
@@ -247,46 +275,19 @@ function LeadDiscoveryPage() {
           </Button>
         }
       >
-        <ContextHubPanel hub={hub} />
+        <ContextHubPanel hub={hub} values={values} baseline={baseline}
+          onChange={setSearchValues} onReset={() => resetHubMutation.mutate()}
+          resetting={resetHubMutation.isPending} />
         <div className="grid grid-cols-2 gap-4">
-          <div className="col-span-2">
-            <div className="mb-1 flex items-center justify-between gap-2">
-              <label className="block text-xs font-medium">
-                Company names <span className="text-muted-foreground">(optional)</span>
-              </label>
-              <HubSourceLabel hub={hub} />
-            </div>
-            <Input
-              value={companyNames.join(", ")}
-              onChange={(e) => {
-                const names = e.target.value
-                  .split(",")
-                  .map((t) => t.trim())
-                  .filter(Boolean);
-                if (hubCompanyNames !== null) setHubCompanyNames(names);
-                else store.set((s) => ({ ...s, icp: { ...s.icp, companyNames: names } }));
-              }}
-              placeholder="e.g. Nordlys AI, Helvetia Robotics"
-            />
-          </div>
           <div>
             <label className="mb-1 block text-xs font-medium">
               Target job titles <span className="text-muted-foreground">(optional)</span>
             </label>
             <Input
               value={icp.titles.join(", ")}
-              onChange={(e) =>
-                store.set((s) => ({
-                  ...s,
-                  icp: {
-                    ...s.icp,
-                    titles: e.target.value
-                      .split(",")
-                      .map((t) => t.trim())
-                      .filter(Boolean),
-                  },
-                }))
-              }
+              onChange={(e) => setIcp((current) => ({ ...current,
+                titles: e.target.value.split(",").map((t) => t.trim()).filter(Boolean),
+              }))}
               placeholder="CEO, Head of Sales"
             />
           </div>
@@ -307,7 +308,7 @@ function LeadDiscoveryPage() {
                 { value: "Energy", label: "Energy" },
               ]}
               value={icp.industries}
-              onChange={(v) => store.set((s) => ({ ...s, icp: { ...s.icp, industries: v } }))}
+              onChange={(v) => setIcp((current) => ({ ...current, industries: v }))}
               placeholder="Select industries"
             />
           </div>
@@ -326,7 +327,7 @@ function LeadDiscoveryPage() {
                 { value: ">5000", label: ">5000" },
               ]}
               value={icp.companySizes}
-              onChange={(v) => store.set((s) => ({ ...s, icp: { ...s.icp, companySizes: v } }))}
+              onChange={(v) => setIcp((current) => ({ ...current, companySizes: v }))}
               placeholder="Select sizes"
             />
           </div>
@@ -337,7 +338,7 @@ function LeadDiscoveryPage() {
             <Input
               value={icp.geography}
               onChange={(e) =>
-                store.set((s) => ({ ...s, icp: { ...s.icp, geography: e.target.value } }))
+                setIcp((current) => ({ ...current, geography: e.target.value }))
               }
               placeholder="e.g. Switzerland, DACH, Europe"
             />

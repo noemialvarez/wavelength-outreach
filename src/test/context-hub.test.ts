@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hubContextUsed, isOwner, resolveCompanyNames, type HubCompany } from "@/lib/context-hub";
+import { findHubCompany, hubContextUsed, hubSearchValues, isOwner, resolveCompanyNames, searchCompanyNames, searchValuesChanged, type HubCompany } from "@/lib/context-hub";
 
 const company = (name: string, status: string): HubCompany => ({
   key: name.toLowerCase(),
@@ -42,5 +42,31 @@ describe("logging a draft to the hub", () => {
     expect(hubContextUsed({ body: "Hi", hub_context_used: false })).toBe(false);
     expect(hubContextUsed({ body: "Hi", hub_context_used: "true" })).toBe(false);
     expect(hubContextUsed(null)).toBe(false);
+  });
+});
+
+describe("search-only hub values", () => {
+  const facts = [{ key: "target", category: "target-criteria", content: "Swiss SaaS founders" }];
+  const companies = [company("Bloom", "target"), company("Excluded", "not a fit")];
+  it("prefills editable ICP text and eligible company names", () => {
+    expect(hubSearchValues(facts, companies)).toEqual({ icpText: "Swiss SaaS founders", companyText: "Bloom" });
+  });
+  it("marks either edited field as changed and restores the source after reset", () => {
+    const baseline = hubSearchValues(facts, companies);
+    expect(searchValuesChanged(baseline, baseline)).toBe(false);
+    expect(searchValuesChanged({ ...baseline, icpText: "New ICP" }, baseline)).toBe(true);
+    expect(searchValuesChanged({ ...baseline, companyText: "New Company" }, baseline)).toBe(true);
+    expect(searchValuesChanged(hubSearchValues(facts, companies), baseline)).toBe(false);
+  });
+  it("allows adding and removing companies without changing hub objects", () => {
+    const baseline = hubSearchValues(facts, companies);
+    expect(searchCompanyNames("New Company, Another\nNew Company\n")).toEqual(["New Company", "Another"]);
+    expect(searchCompanyNames("")).toEqual([]);
+    expect(hubSearchValues(facts, companies)).toEqual(baseline);
+    expect(companies.map((c) => c.name)).toEqual(["Bloom", "Excluded"]);
+  });
+  it("does not give an added non-hub company hub drafting context", () => {
+    expect(findHubCompany(companies, "New Company")).toBeUndefined();
+    expect(findHubCompany(companies, "bloom")?.name).toBe("Bloom");
   });
 });

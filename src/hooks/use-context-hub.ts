@@ -11,6 +11,8 @@ export type ContextHubState = {
   companies: HubCompany[];
   /** When the hub data was loaded, or null when it is not in use. */
   loadedAt: Date | null;
+  /** Fetch fresh hub values; callers decide whether to replace their search edits. */
+  reload: () => Promise<import("@/lib/context-hub").HubTargeting | undefined>;
 };
 
 /** The owner's ICP and target companies from the Context Hub. */
@@ -30,5 +32,9 @@ export function useContextHub(): ContextHubState {
     facts: ok?.facts ?? [],
     companies: ok?.companies ?? [],
     loadedAt: ok ? new Date(q.dataUpdatedAt) : null,
+    reload: async () => {
+      const result = await q.refetch();
+      return result.isError ? undefined : result.data;
+    },
   };
 }

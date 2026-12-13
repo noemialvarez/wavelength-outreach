@@ -27,6 +27,24 @@ export type HubTargeting =
   | { ok: true; facts: HubFact[]; companies: HubCompany[] }
   | { ok: false };
 
+export type HubSearchValues = { icpText: string; companyText: string };
+
+/** Editable starting values, never persisted or sent back to the hub. */
+export function hubSearchValues(facts: HubFact[], companies: HubCompany[]): HubSearchValues {
+  return {
+    icpText: facts.map((f) => f.content).join("\n\n"),
+    companyText: targetCompanyNames(companies).join("\n"),
+  };
+}
+
+export function searchCompanyNames(text: string): string[] {
+  return [...new Set(text.split(/[,\n]/).map((name) => name.trim()).filter(Boolean))];
+}
+
+export function searchValuesChanged(values: HubSearchValues, baseline: HubSearchValues): boolean {
+  return values.icpText !== baseline.icpText || values.companyText !== baseline.companyText;
+}
+
 /** Only the owner's account may use the hub. Fails closed when no owner is configured. */
 export function isOwner(email: unknown, ownerEmail: string | undefined): boolean {
   if (typeof email !== "string" || !ownerEmail) return false;
