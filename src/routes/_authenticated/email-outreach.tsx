@@ -12,7 +12,7 @@ import { EmptyState } from "@/components/empty-state";
 import api from "@/lib/api";
 import { useServerFn } from "@tanstack/react-start";
 import { useContextHub } from "@/hooks/use-context-hub";
-import { findHubCompany } from "@/lib/context-hub";
+import { findHubCompany, hubContextUsed } from "@/lib/context-hub";
 import { getHubOutreachContext, logHubRunResult } from "@/lib/context-hub.functions";
 import { useStore, store } from "@/lib/store";
 
@@ -141,7 +141,7 @@ function EmailOutreachPage() {
   });
 
   // For a company in the Context Hub list, fetch the hub's writing context first and pass it to
-  // the drafting server, then log the finished draft back to the hub. Other companies draft as
+  // the drafting server, then log the finished draft back to the hub once the server confirms it used that context. Other companies draft as
   // before. Nothing is sent to the lead here: the result is only a draft.
   const hub = useContextHub();
   const fetchHubContext = useServerFn(getHubOutreachContext);
@@ -162,7 +162,8 @@ function EmailOutreachPage() {
       });
       const d = (res.data?.data ?? res.data ?? {}) as Record<string, unknown>;
       const body = typeof d["body"] === "string" ? d["body"] : "";
-      if (body) {
+      // Log to the hub only when the server confirms it used the hub text.
+      if (body && hubContextUsed(res.data)) {
         const subject = typeof d["subject"] === "string" ? d["subject"] : "";
         const usage = (d["usage"] ?? {}) as Record<string, unknown>;
         const num = (v: unknown) => (typeof v === "number" ? v : undefined);

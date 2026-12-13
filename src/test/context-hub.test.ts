@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isOwner, resolveCompanyNames, type HubCompany } from "@/lib/context-hub";
+import { hubContextUsed, isOwner, resolveCompanyNames, type HubCompany } from "@/lib/context-hub";
 
 const company = (name: string, status: string): HubCompany => ({
   key: name.toLowerCase(),
@@ -29,5 +29,18 @@ describe("target company list", () => {
   it("falls back to the saved list when the hub is unavailable", () => {
     expect(resolveCompanyNames({ ok: false }, ["Old Co"])).toEqual(["Old Co"]);
     expect(resolveCompanyNames(undefined, ["Old Co"])).toEqual(["Old Co"]);
+  });
+});
+
+describe("logging a draft to the hub", () => {
+  it("happens only when the server confirms it used the hub text", () => {
+    expect(hubContextUsed({ body: "Hi", hub_context_used: true })).toBe(true);
+    expect(hubContextUsed({ data: { body: "Hi", hub_context_used: true } })).toBe(true);
+  });
+  it("is skipped when the confirmation is missing or false", () => {
+    expect(hubContextUsed({ body: "Hi" })).toBe(false);
+    expect(hubContextUsed({ body: "Hi", hub_context_used: false })).toBe(false);
+    expect(hubContextUsed({ body: "Hi", hub_context_used: "true" })).toBe(false);
+    expect(hubContextUsed(null)).toBe(false);
   });
 });

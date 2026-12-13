@@ -51,3 +51,19 @@ export function findHubCompany(companies: HubCompany[], name: string): HubCompan
     (c) => c.name.toLowerCase() === n || c.aliases.some((a) => a.toLowerCase() === n),
   );
 }
+
+/**
+ * Did the drafting server confirm it used the hub text? Only then is the draft logged to the hub.
+ * The flag must be exactly `true`, at the top of the response or inside its `data`.
+ */
+export function hubContextUsed(response: unknown): boolean {
+  if (!response || typeof response !== "object") return false;
+  const r = response as Record<string, unknown>;
+  if (r["hub_context_used"] === true) return true;
+  const inner = r["data"];
+  return (
+    !!inner &&
+    typeof inner === "object" &&
+    (inner as Record<string, unknown>)["hub_context_used"] === true
+  );
+}
