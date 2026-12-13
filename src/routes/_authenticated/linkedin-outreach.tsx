@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { LinkedinMessageQueue } from "@/components/lead-discovery/linkedin-message-queue";
 
-export const Route = createFileRoute("/_app/linkedin-outreach")({
+export const Route = createFileRoute("/_authenticated/linkedin-outreach")({
   head: () => ({ meta: [{ title: "LinkedIn Outreach — Wavelength" }] }),
   component: LinkedinOutreachPage,
 });

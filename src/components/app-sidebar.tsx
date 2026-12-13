@@ -1,9 +1,13 @@
-import { Link, useRouterState } from "@tanstack/react-router";
-import { Radar, Mail, Activity, UserCheck } from "lucide-react";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { Radar, Mail, Activity, UserCheck, LogOut } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 import logoUrl from "@/assets/logo.png";
 import {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarHeader,
@@ -48,6 +52,20 @@ const items: NavItem[] = [
 
 export function AppSidebar() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const [email, setEmail] = useState("");
+
+  useEffect(() => {
+    void supabase.auth.getSession().then(({ data }) => setEmail(data.session?.user.email ?? ""));
+  }, []);
+
+  const signOut = async () => {
+    await queryClient.cancelQueries();
+    queryClient.clear();
+    await supabase.auth.signOut();
+    await navigate({ to: "/auth", replace: true });
+  };
 
   return (
     <Sidebar collapsible="none" className="border-r-0">
@@ -97,6 +115,16 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
+      <SidebarFooter className="px-4 py-4">
+        {email && <p className="truncate text-xs text-sidebar-foreground/70">{email}</p>}
+        <button
+          type="button"
+          onClick={signOut}
+          className="flex items-center gap-2 text-sm text-sidebar-foreground hover:underline"
+        >
+          <LogOut className="h-4 w-4" /> Sign out
+        </button>
+      </SidebarFooter>
     </Sidebar>
   );
 }

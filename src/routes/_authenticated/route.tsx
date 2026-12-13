@@ -1,32 +1,27 @@
-import { createFileRoute, Outlet, useRouterState } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { createFileRoute, Outlet, redirect, useRouterState } from "@tanstack/react-router";
+import { useEffect, useRef } from "react";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/app-sidebar";
-import { PasswordGate } from "@/components/password-gate";
-import { isUnlocked } from "@/lib/auth-gate";
+import { supabase } from "@/integrations/supabase/client";
 
-export const Route = createFileRoute("/_app")({
+export const Route = createFileRoute("/_authenticated")({
+  // The session lives in the browser, so this gate runs there only.
+  ssr: false,
+  beforeLoad: async () => {
+    const { data } = await supabase.auth.getUser();
+    if (!data.user) throw redirect({ to: "/auth" });
+  },
   component: AppLayout,
 });
 
 function AppLayout() {
-  const [unlocked, setUnlocked] = useState(false);
-  const [hydrated, setHydrated] = useState(false);
   const mainRef = useRef<HTMLElement>(null);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-
-  useEffect(() => {
-    setUnlocked(isUnlocked());
-    setHydrated(true);
-  }, []);
 
   // The page area scrolls (not the browser window), so go back to the top when changing page.
   useEffect(() => {
     mainRef.current?.scrollTo({ top: 0 });
   }, [pathname]);
-
-  if (!hydrated) return null;
-  if (!unlocked) return <PasswordGate onUnlock={() => setUnlocked(true)} />;
 
   return (
     <SidebarProvider>

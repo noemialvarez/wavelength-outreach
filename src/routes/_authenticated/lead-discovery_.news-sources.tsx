@@ -41,7 +41,7 @@ import api from "@/lib/api";
 import { CollapsibleSection } from "@/components/lead-discovery/collapsible-section";
 import { LeadGroup, useLeadActions, type LeadRow } from "@/components/lead-discovery/lead-group";
 
-export const Route = createFileRoute("/_app/lead-discovery_/news-sources")({
+export const Route = createFileRoute("/_authenticated/lead-discovery_/news-sources")({
   head: () => ({ meta: [{ title: "Lead Discovery by News Sources — Wavelength" }] }),
   component: NewsSourcesPage,
 });

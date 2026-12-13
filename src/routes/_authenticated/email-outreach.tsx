@@ -10,9 +10,13 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { EmptyState } from "@/components/empty-state";
 import api from "@/lib/api";
+import { useServerFn } from "@tanstack/react-start";
+import { useContextHub } from "@/hooks/use-context-hub";
+import { findHubCompany } from "@/lib/context-hub";
+import { getHubOutreachContext, logHubRunResult } from "@/lib/context-hub.functions";
 import { useStore, store } from "@/lib/store";
 
-export const Route = createFileRoute("/_app/email-outreach")({
+export const Route = createFileRoute("/_authenticated/email-outreach")({
   head: () => ({ meta: [{ title: "Email Outreach — Wavelength" }] }),
   component: EmailOutreachPage,
 });
@@ -136,8 +140,47 @@ function EmailOutreachPage() {
     onError: () => toast.error("Failed to save positioning"),
   });
 
+  // For a company in the Context Hub list, fetch the hub's writing context first and pass it to
+  // the drafting server, then log the finished draft back to the hub. Other companies draft as
+  // before. Nothing is sent to the lead here: the result is only a draft.
+  const hub = useContextHub();
+  const fetchHubContext = useServerFn(getHubOutreachContext);
+  const logHubRun = useServerFn(logHubRunResult);
+
   const generateDraftMutation = useMutation({
-    mutationFn: (lead_id: string) => api.post("/api/outreach/draft", { lead_id }),
+    mutationFn: async ({ lead_id, company }: { lead_id: string; company?: string | undefined }) => {
+      const hubCompany = company ? findHubCompany(hub.companies, company) : undefined;
+      if (!hubCompany) return api.post("/api/outreach/draft", { lead_id });
+      const ctx = await fetchHubContext({
+        data: { language: "en", company: hubCompany.name, channel: "email" },
+      }).catch(() => null);
+      if (!ctx?.ok) return api.post("/api/outreach/draft", { lead_id });
+      const res = await api.post("/api/outreach/draft", {
+        lead_id,
+        hub_context: ctx.text,
+        hub_run_id: ctx.runId,
+      });
+      const d = (res.data?.data ?? res.data ?? {}) as Record<string, unknown>;
+      const body = typeof d["body"] === "string" ? d["body"] : "";
+      if (body) {
+        const subject = typeof d["subject"] === "string" ? d["subject"] : "";
+        const usage = (d["usage"] ?? {}) as Record<string, unknown>;
+        const num = (v: unknown) => (typeof v === "number" ? v : undefined);
+        const model = typeof d["model"] === "string" ? d["model"] : undefined;
+        const input_tokens = num(d["input_tokens"] ?? usage["input_tokens"]);
+        const output_tokens = num(d["output_tokens"] ?? usage["output_tokens"]);
+        await logHubRun({
+          data: {
+            runId: ctx.runId,
+            draft: subject ? `Subject: ${subject}\n\n${body}` : body,
+            ...(model ? { model } : {}),
+            ...(input_tokens !== undefined ? { input_tokens } : {}),
+            ...(output_tokens !== undefined ? { output_tokens } : {}),
+          },
+        }).catch(() => null);
+      }
+      return res;
+    },
     onSuccess: () => {
       toast.success("Draft generated");
       queryClient.invalidateQueries({ queryKey: ["drafts"] });
@@ -294,7 +337,7 @@ function EmailOutreachPage() {
                 <Button
                   size="sm"
                   variant="outline"
-                  onClick={() => generateDraftMutation.mutate(l.id)}
+                  onClick={() => generateDraftMutation.mutate({ lead_id: l.id, company: l.company })}
                   disabled={generateDraftMutation.isPending}
                 >
                   <RefreshCw className={`mr-1.5 h-3.5 w-3.5 ${generateDraftMutation.isPending ? "animate-spin" : ""}`} />
@@ -396,7 +439,7 @@ function EmailOutreachPage() {
                   <Button
                     size="sm"
                     variant="outline"
-                    onClick={() => generateDraftMutation.mutate(group.lead_id)}
+                    onClick={() => generateDraftMutation.mutate({ lead_id: group.lead_id, company: group.lead?.company })}
                     disabled={generateDraftMutation.isPending}
                   >
                     <RefreshCw className="mr-1.5 h-3.5 w-3.5" />

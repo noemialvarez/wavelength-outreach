@@ -27,7 +27,7 @@ import { EmptyState } from "@/components/empty-state";
 import { StatusBadge } from "@/components/status-badge";
 import api from "@/lib/api";
 
-export const Route = createFileRoute("/_app/prospect-engagement")({
+export const Route = createFileRoute("/_authenticated/prospect-engagement")({
   head: () => ({ meta: [{ title: "Prospect Engagement — Wavelength" }] }),
   component: ProspectEngagementPage,
 });

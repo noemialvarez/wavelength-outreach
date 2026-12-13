@@ -30,7 +30,7 @@ import { ConnectionRequests } from "@/components/lead-discovery/connection-reque
 import { errorMessage, type Contact } from "@/lib/contacts";
 import api from "@/lib/api";
 
-export const Route = createFileRoute("/_app/linkedin-engagement")({
+export const Route = createFileRoute("/_authenticated/linkedin-engagement")({
   head: () => ({ meta: [{ title: "LinkedIn Engagement — Wavelength" }] }),
   component: LinkedInEngagementPage,
 });

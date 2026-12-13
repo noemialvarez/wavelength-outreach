@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Radar, Search, Loader2, ArrowRight } from "lucide-react";
 import { toast } from "sonner";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -20,6 +20,9 @@ import {
 import { MultiSelect } from "@/components/ui/multi-select";
 import { EmptyState } from "@/components/empty-state";
 import { store, useStore } from "@/lib/store";
+import { useContextHub } from "@/hooks/use-context-hub";
+import { targetCompanyNames } from "@/lib/context-hub";
+import { ContextHubPanel, HubSourceLabel } from "@/components/lead-discovery/context-hub-panel";
 import api from "@/lib/api";
 import { ByNameSearch } from "@/components/lead-discovery/by-name-search";
 import { NameSearchLeads, useNameSearchLeads } from "@/components/lead-discovery/name-search-leads";
@@ -28,7 +31,7 @@ import { LinkedinFollowUp } from "@/components/lead-discovery/linkedin-follow-up
 import { CollapsibleSection } from "@/components/lead-discovery/collapsible-section";
 import { LeadGroup, useLeadActions, type LeadRow } from "@/components/lead-discovery/lead-group";
 
-export const Route = createFileRoute("/_app/lead-discovery")({
+export const Route = createFileRoute("/_authenticated/lead-discovery")({
   head: () => ({ meta: [{ title: "Lead Discovery — Wavelength" }] }),
   component: LeadDiscoveryPage,
 });
@@ -50,6 +53,17 @@ type DescriptionMatch = {
 
 function LeadDiscoveryPage() {
   const icp = useStore((s) => s.icp);
+
+  // Target companies come from the Context Hub. The saved list stays untouched as the fallback
+  // for when the hub does not answer.
+  const hub = useContextHub();
+  const hubLoadedAt = hub.loadedAt?.getTime() ?? null;
+  const [hubCompanyNames, setHubCompanyNames] = useState<string[] | null>(null);
+  useEffect(() => {
+    setHubCompanyNames(hubLoadedAt === null ? null : targetCompanyNames(hub.companies));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hubLoadedAt]);
+  const companyNames = hubCompanyNames ?? icp.companyNames;
 
   const [descQuery, setDescQuery] = useState({
     description: "",
@@ -140,7 +154,7 @@ function LeadDiscoveryPage() {
   const icpSearchMutation = useMutation({
     mutationFn: async () => {
       const r = await api.post("/api/discovery/by-icp", {
-        companyNames: icp.companyNames,
+        companyNames,
         jobTitles: icp.titles,
         industries: icp.industries,
         companySizes: icp.companySizes,
@@ -233,25 +247,25 @@ function LeadDiscoveryPage() {
           </Button>
         }
       >
+        <ContextHubPanel hub={hub} />
         <div className="grid grid-cols-2 gap-4">
           <div className="col-span-2">
-            <label className="mb-1 block text-xs font-medium">
-              Company names <span className="text-muted-foreground">(optional)</span>
-            </label>
+            <div className="mb-1 flex items-center justify-between gap-2">
+              <label className="block text-xs font-medium">
+                Company names <span className="text-muted-foreground">(optional)</span>
+              </label>
+              <HubSourceLabel hub={hub} />
+            </div>
             <Input
-              value={icp.companyNames.join(", ")}
-              onChange={(e) =>
-                store.set((s) => ({
-                  ...s,
-                  icp: {
-                    ...s.icp,
-                    companyNames: e.target.value
-                      .split(",")
-                      .map((t) => t.trim())
-                      .filter(Boolean),
-                  },
-                }))
-              }
+              value={companyNames.join(", ")}
+              onChange={(e) => {
+                const names = e.target.value
+                  .split(",")
+                  .map((t) => t.trim())
+                  .filter(Boolean);
+                if (hubCompanyNames !== null) setHubCompanyNames(names);
+                else store.set((s) => ({ ...s, icp: { ...s.icp, companyNames: names } }));
+              }}
               placeholder="e.g. Nordlys AI, Helvetia Robotics"
             />
           </div>

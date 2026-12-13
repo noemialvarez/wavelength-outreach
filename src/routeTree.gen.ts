@@ -10,116 +10,143 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as AppRouteImport } from './routes/_app'
-import { Route as AppEmailOutreachRouteImport } from './routes/_app.email-outreach'
-import { Route as AppLeadDiscoveryRouteImport } from './routes/_app.lead-discovery'
-import { Route as AppLinkedinEngagementRouteImport } from './routes/_app.linkedin-engagement'
-import { Route as AppLinkedinOutreachRouteImport } from './routes/_app.linkedin-outreach'
-import { Route as AppProspectEngagementRouteImport } from './routes/_app.prospect-engagement'
-import { Route as AppSequenceMonitorRouteImport } from './routes/_app.sequence-monitor'
-import { Route as AppLeadDiscoveryNewsResultsRouteImport } from './routes/_app.lead-discovery_.news-results'
-import { Route as AppLeadDiscoveryNewsSourcesRouteImport } from './routes/_app.lead-discovery_.news-sources'
-import { Route as AppLeadDiscoveryResultsRouteImport } from './routes/_app.lead-discovery_.results'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as AuthenticatedEmailOutreachRouteImport } from './routes/_authenticated/email-outreach'
+import { Route as AuthenticatedLeadDiscoveryRouteImport } from './routes/_authenticated/lead-discovery'
+import { Route as AuthenticatedLinkedinEngagementRouteImport } from './routes/_authenticated/linkedin-engagement'
+import { Route as AuthenticatedLinkedinOutreachRouteImport } from './routes/_authenticated/linkedin-outreach'
+import { Route as AuthenticatedProspectEngagementRouteImport } from './routes/_authenticated/prospect-engagement'
+import { Route as AuthenticatedSequenceMonitorRouteImport } from './routes/_authenticated/sequence-monitor'
+import { Route as AuthenticatedLeadDiscoveryNewsResultsRouteImport } from './routes/_authenticated/lead-discovery_.news-results'
+import { Route as AuthenticatedLeadDiscoveryNewsSourcesRouteImport } from './routes/_authenticated/lead-discovery_.news-sources'
+import { Route as AuthenticatedLeadDiscoveryResultsRouteImport } from './routes/_authenticated/lead-discovery_.results'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AppRoute = AppRouteImport.update({
-  id: '/_app',
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AppEmailOutreachRoute = AppEmailOutreachRouteImport.update({
-  id: '/email-outreach',
-  path: '/email-outreach',
-  getParentRoute: () => AppRoute,
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const AppLeadDiscoveryRoute = AppLeadDiscoveryRouteImport.update({
-  id: '/lead-discovery',
-  path: '/lead-discovery',
-  getParentRoute: () => AppRoute,
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const AppLinkedinEngagementRoute = AppLinkedinEngagementRouteImport.update({
-  id: '/linkedin-engagement',
-  path: '/linkedin-engagement',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppLinkedinOutreachRoute = AppLinkedinOutreachRouteImport.update({
-  id: '/linkedin-outreach',
-  path: '/linkedin-outreach',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppProspectEngagementRoute = AppProspectEngagementRouteImport.update({
-  id: '/prospect-engagement',
-  path: '/prospect-engagement',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppSequenceMonitorRoute = AppSequenceMonitorRouteImport.update({
-  id: '/sequence-monitor',
-  path: '/sequence-monitor',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppLeadDiscoveryNewsResultsRoute =
-  AppLeadDiscoveryNewsResultsRouteImport.update({
+const AuthenticatedEmailOutreachRoute =
+  AuthenticatedEmailOutreachRouteImport.update({
+    id: '/email-outreach',
+    path: '/email-outreach',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedLeadDiscoveryRoute =
+  AuthenticatedLeadDiscoveryRouteImport.update({
+    id: '/lead-discovery',
+    path: '/lead-discovery',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedLinkedinEngagementRoute =
+  AuthenticatedLinkedinEngagementRouteImport.update({
+    id: '/linkedin-engagement',
+    path: '/linkedin-engagement',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedLinkedinOutreachRoute =
+  AuthenticatedLinkedinOutreachRouteImport.update({
+    id: '/linkedin-outreach',
+    path: '/linkedin-outreach',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedProspectEngagementRoute =
+  AuthenticatedProspectEngagementRouteImport.update({
+    id: '/prospect-engagement',
+    path: '/prospect-engagement',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedSequenceMonitorRoute =
+  AuthenticatedSequenceMonitorRouteImport.update({
+    id: '/sequence-monitor',
+    path: '/sequence-monitor',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedLeadDiscoveryNewsResultsRoute =
+  AuthenticatedLeadDiscoveryNewsResultsRouteImport.update({
     id: '/lead-discovery_/news-results',
     path: '/lead-discovery/news-results',
-    getParentRoute: () => AppRoute,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AppLeadDiscoveryNewsSourcesRoute =
-  AppLeadDiscoveryNewsSourcesRouteImport.update({
+const AuthenticatedLeadDiscoveryNewsSourcesRoute =
+  AuthenticatedLeadDiscoveryNewsSourcesRouteImport.update({
     id: '/lead-discovery_/news-sources',
     path: '/lead-discovery/news-sources',
-    getParentRoute: () => AppRoute,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AppLeadDiscoveryResultsRoute = AppLeadDiscoveryResultsRouteImport.update({
-  id: '/lead-discovery_/results',
-  path: '/lead-discovery/results',
-  getParentRoute: () => AppRoute,
-} as any)
+const AuthenticatedLeadDiscoveryResultsRoute =
+  AuthenticatedLeadDiscoveryResultsRouteImport.update({
+    id: '/lead-discovery_/results',
+    path: '/lead-discovery/results',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/email-outreach': typeof AppEmailOutreachRoute
-  '/lead-discovery': typeof AppLeadDiscoveryRoute
-  '/linkedin-engagement': typeof AppLinkedinEngagementRoute
-  '/linkedin-outreach': typeof AppLinkedinOutreachRoute
-  '/prospect-engagement': typeof AppProspectEngagementRoute
-  '/sequence-monitor': typeof AppSequenceMonitorRoute
-  '/lead-discovery/news-results': typeof AppLeadDiscoveryNewsResultsRoute
-  '/lead-discovery/news-sources': typeof AppLeadDiscoveryNewsSourcesRoute
-  '/lead-discovery/results': typeof AppLeadDiscoveryResultsRoute
+  '/auth': typeof AuthRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/email-outreach': typeof AuthenticatedEmailOutreachRoute
+  '/lead-discovery': typeof AuthenticatedLeadDiscoveryRoute
+  '/linkedin-engagement': typeof AuthenticatedLinkedinEngagementRoute
+  '/linkedin-outreach': typeof AuthenticatedLinkedinOutreachRoute
+  '/prospect-engagement': typeof AuthenticatedProspectEngagementRoute
+  '/sequence-monitor': typeof AuthenticatedSequenceMonitorRoute
+  '/lead-discovery/news-results': typeof AuthenticatedLeadDiscoveryNewsResultsRoute
+  '/lead-discovery/news-sources': typeof AuthenticatedLeadDiscoveryNewsSourcesRoute
+  '/lead-discovery/results': typeof AuthenticatedLeadDiscoveryResultsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/email-outreach': typeof AppEmailOutreachRoute
-  '/lead-discovery': typeof AppLeadDiscoveryRoute
-  '/linkedin-engagement': typeof AppLinkedinEngagementRoute
-  '/linkedin-outreach': typeof AppLinkedinOutreachRoute
-  '/prospect-engagement': typeof AppProspectEngagementRoute
-  '/sequence-monitor': typeof AppSequenceMonitorRoute
-  '/lead-discovery/news-results': typeof AppLeadDiscoveryNewsResultsRoute
-  '/lead-discovery/news-sources': typeof AppLeadDiscoveryNewsSourcesRoute
-  '/lead-discovery/results': typeof AppLeadDiscoveryResultsRoute
+  '/auth': typeof AuthRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/email-outreach': typeof AuthenticatedEmailOutreachRoute
+  '/lead-discovery': typeof AuthenticatedLeadDiscoveryRoute
+  '/linkedin-engagement': typeof AuthenticatedLinkedinEngagementRoute
+  '/linkedin-outreach': typeof AuthenticatedLinkedinOutreachRoute
+  '/prospect-engagement': typeof AuthenticatedProspectEngagementRoute
+  '/sequence-monitor': typeof AuthenticatedSequenceMonitorRoute
+  '/lead-discovery/news-results': typeof AuthenticatedLeadDiscoveryNewsResultsRoute
+  '/lead-discovery/news-sources': typeof AuthenticatedLeadDiscoveryNewsSourcesRoute
+  '/lead-discovery/results': typeof AuthenticatedLeadDiscoveryResultsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/_app': typeof AppRouteWithChildren
-  '/_app/email-outreach': typeof AppEmailOutreachRoute
-  '/_app/lead-discovery': typeof AppLeadDiscoveryRoute
-  '/_app/linkedin-engagement': typeof AppLinkedinEngagementRoute
-  '/_app/linkedin-outreach': typeof AppLinkedinOutreachRoute
-  '/_app/prospect-engagement': typeof AppProspectEngagementRoute
-  '/_app/sequence-monitor': typeof AppSequenceMonitorRoute
-  '/_app/lead-discovery_/news-results': typeof AppLeadDiscoveryNewsResultsRoute
-  '/_app/lead-discovery_/news-sources': typeof AppLeadDiscoveryNewsSourcesRoute
-  '/_app/lead-discovery_/results': typeof AppLeadDiscoveryResultsRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/auth': typeof AuthRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/_authenticated/email-outreach': typeof AuthenticatedEmailOutreachRoute
+  '/_authenticated/lead-discovery': typeof AuthenticatedLeadDiscoveryRoute
+  '/_authenticated/linkedin-engagement': typeof AuthenticatedLinkedinEngagementRoute
+  '/_authenticated/linkedin-outreach': typeof AuthenticatedLinkedinOutreachRoute
+  '/_authenticated/prospect-engagement': typeof AuthenticatedProspectEngagementRoute
+  '/_authenticated/sequence-monitor': typeof AuthenticatedSequenceMonitorRoute
+  '/_authenticated/lead-discovery_/news-results': typeof AuthenticatedLeadDiscoveryNewsResultsRoute
+  '/_authenticated/lead-discovery_/news-sources': typeof AuthenticatedLeadDiscoveryNewsSourcesRoute
+  '/_authenticated/lead-discovery_/results': typeof AuthenticatedLeadDiscoveryResultsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/auth'
+    | '/reset-password'
     | '/email-outreach'
     | '/lead-discovery'
     | '/linkedin-engagement'
@@ -132,6 +159,8 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/auth'
+    | '/reset-password'
     | '/email-outreach'
     | '/lead-discovery'
     | '/linkedin-engagement'
@@ -144,21 +173,25 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
-    | '/_app'
-    | '/_app/email-outreach'
-    | '/_app/lead-discovery'
-    | '/_app/linkedin-engagement'
-    | '/_app/linkedin-outreach'
-    | '/_app/prospect-engagement'
-    | '/_app/sequence-monitor'
-    | '/_app/lead-discovery_/news-results'
-    | '/_app/lead-discovery_/news-sources'
-    | '/_app/lead-discovery_/results'
+    | '/_authenticated'
+    | '/auth'
+    | '/reset-password'
+    | '/_authenticated/email-outreach'
+    | '/_authenticated/lead-discovery'
+    | '/_authenticated/linkedin-engagement'
+    | '/_authenticated/linkedin-outreach'
+    | '/_authenticated/prospect-engagement'
+    | '/_authenticated/sequence-monitor'
+    | '/_authenticated/lead-discovery_/news-results'
+    | '/_authenticated/lead-discovery_/news-sources'
+    | '/_authenticated/lead-discovery_/results'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AppRoute: typeof AppRouteWithChildren
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AuthRoute: typeof AuthRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -170,108 +203,128 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_app': {
-      id: '/_app'
+    '/_authenticated': {
+      id: '/_authenticated'
       path: ''
       fullPath: '/'
-      preLoaderRoute: typeof AppRouteImport
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_app/email-outreach': {
-      id: '/_app/email-outreach'
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/email-outreach': {
+      id: '/_authenticated/email-outreach'
       path: '/email-outreach'
       fullPath: '/email-outreach'
-      preLoaderRoute: typeof AppEmailOutreachRouteImport
-      parentRoute: typeof AppRoute
+      preLoaderRoute: typeof AuthenticatedEmailOutreachRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_app/lead-discovery': {
-      id: '/_app/lead-discovery'
+    '/_authenticated/lead-discovery': {
+      id: '/_authenticated/lead-discovery'
       path: '/lead-discovery'
       fullPath: '/lead-discovery'
-      preLoaderRoute: typeof AppLeadDiscoveryRouteImport
-      parentRoute: typeof AppRoute
+      preLoaderRoute: typeof AuthenticatedLeadDiscoveryRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_app/linkedin-engagement': {
-      id: '/_app/linkedin-engagement'
+    '/_authenticated/linkedin-engagement': {
+      id: '/_authenticated/linkedin-engagement'
       path: '/linkedin-engagement'
       fullPath: '/linkedin-engagement'
-      preLoaderRoute: typeof AppLinkedinEngagementRouteImport
-      parentRoute: typeof AppRoute
+      preLoaderRoute: typeof AuthenticatedLinkedinEngagementRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_app/linkedin-outreach': {
-      id: '/_app/linkedin-outreach'
+    '/_authenticated/linkedin-outreach': {
+      id: '/_authenticated/linkedin-outreach'
       path: '/linkedin-outreach'
       fullPath: '/linkedin-outreach'
-      preLoaderRoute: typeof AppLinkedinOutreachRouteImport
-      parentRoute: typeof AppRoute
+      preLoaderRoute: typeof AuthenticatedLinkedinOutreachRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_app/prospect-engagement': {
-      id: '/_app/prospect-engagement'
+    '/_authenticated/prospect-engagement': {
+      id: '/_authenticated/prospect-engagement'
       path: '/prospect-engagement'
       fullPath: '/prospect-engagement'
-      preLoaderRoute: typeof AppProspectEngagementRouteImport
-      parentRoute: typeof AppRoute
+      preLoaderRoute: typeof AuthenticatedProspectEngagementRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_app/sequence-monitor': {
-      id: '/_app/sequence-monitor'
+    '/_authenticated/sequence-monitor': {
+      id: '/_authenticated/sequence-monitor'
       path: '/sequence-monitor'
       fullPath: '/sequence-monitor'
-      preLoaderRoute: typeof AppSequenceMonitorRouteImport
-      parentRoute: typeof AppRoute
+      preLoaderRoute: typeof AuthenticatedSequenceMonitorRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_app/lead-discovery_/news-results': {
-      id: '/_app/lead-discovery_/news-results'
+    '/_authenticated/lead-discovery_/news-results': {
+      id: '/_authenticated/lead-discovery_/news-results'
       path: '/lead-discovery/news-results'
       fullPath: '/lead-discovery/news-results'
-      preLoaderRoute: typeof AppLeadDiscoveryNewsResultsRouteImport
-      parentRoute: typeof AppRoute
+      preLoaderRoute: typeof AuthenticatedLeadDiscoveryNewsResultsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_app/lead-discovery_/news-sources': {
-      id: '/_app/lead-discovery_/news-sources'
+    '/_authenticated/lead-discovery_/news-sources': {
+      id: '/_authenticated/lead-discovery_/news-sources'
       path: '/lead-discovery/news-sources'
       fullPath: '/lead-discovery/news-sources'
-      preLoaderRoute: typeof AppLeadDiscoveryNewsSourcesRouteImport
-      parentRoute: typeof AppRoute
+      preLoaderRoute: typeof AuthenticatedLeadDiscoveryNewsSourcesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_app/lead-discovery_/results': {
-      id: '/_app/lead-discovery_/results'
+    '/_authenticated/lead-discovery_/results': {
+      id: '/_authenticated/lead-discovery_/results'
       path: '/lead-discovery/results'
       fullPath: '/lead-discovery/results'
-      preLoaderRoute: typeof AppLeadDiscoveryResultsRouteImport
-      parentRoute: typeof AppRoute
+      preLoaderRoute: typeof AuthenticatedLeadDiscoveryResultsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
   }
 }
 
-interface AppRouteChildren {
-  AppEmailOutreachRoute: typeof AppEmailOutreachRoute
-  AppLeadDiscoveryRoute: typeof AppLeadDiscoveryRoute
-  AppLinkedinEngagementRoute: typeof AppLinkedinEngagementRoute
-  AppLinkedinOutreachRoute: typeof AppLinkedinOutreachRoute
-  AppProspectEngagementRoute: typeof AppProspectEngagementRoute
-  AppSequenceMonitorRoute: typeof AppSequenceMonitorRoute
-  AppLeadDiscoveryNewsResultsRoute: typeof AppLeadDiscoveryNewsResultsRoute
-  AppLeadDiscoveryNewsSourcesRoute: typeof AppLeadDiscoveryNewsSourcesRoute
-  AppLeadDiscoveryResultsRoute: typeof AppLeadDiscoveryResultsRoute
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedEmailOutreachRoute: typeof AuthenticatedEmailOutreachRoute
+  AuthenticatedLeadDiscoveryRoute: typeof AuthenticatedLeadDiscoveryRoute
+  AuthenticatedLinkedinEngagementRoute: typeof AuthenticatedLinkedinEngagementRoute
+  AuthenticatedLinkedinOutreachRoute: typeof AuthenticatedLinkedinOutreachRoute
+  AuthenticatedProspectEngagementRoute: typeof AuthenticatedProspectEngagementRoute
+  AuthenticatedSequenceMonitorRoute: typeof AuthenticatedSequenceMonitorRoute
+  AuthenticatedLeadDiscoveryNewsResultsRoute: typeof AuthenticatedLeadDiscoveryNewsResultsRoute
+  AuthenticatedLeadDiscoveryNewsSourcesRoute: typeof AuthenticatedLeadDiscoveryNewsSourcesRoute
+  AuthenticatedLeadDiscoveryResultsRoute: typeof AuthenticatedLeadDiscoveryResultsRoute
 }
 
-const AppRouteChildren: AppRouteChildren = {
-  AppEmailOutreachRoute: AppEmailOutreachRoute,
-  AppLeadDiscoveryRoute: AppLeadDiscoveryRoute,
-  AppLinkedinEngagementRoute: AppLinkedinEngagementRoute,
-  AppLinkedinOutreachRoute: AppLinkedinOutreachRoute,
-  AppProspectEngagementRoute: AppProspectEngagementRoute,
-  AppSequenceMonitorRoute: AppSequenceMonitorRoute,
-  AppLeadDiscoveryNewsResultsRoute: AppLeadDiscoveryNewsResultsRoute,
-  AppLeadDiscoveryNewsSourcesRoute: AppLeadDiscoveryNewsSourcesRoute,
-  AppLeadDiscoveryResultsRoute: AppLeadDiscoveryResultsRoute,
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedEmailOutreachRoute: AuthenticatedEmailOutreachRoute,
+  AuthenticatedLeadDiscoveryRoute: AuthenticatedLeadDiscoveryRoute,
+  AuthenticatedLinkedinEngagementRoute: AuthenticatedLinkedinEngagementRoute,
+  AuthenticatedLinkedinOutreachRoute: AuthenticatedLinkedinOutreachRoute,
+  AuthenticatedProspectEngagementRoute: AuthenticatedProspectEngagementRoute,
+  AuthenticatedSequenceMonitorRoute: AuthenticatedSequenceMonitorRoute,
+  AuthenticatedLeadDiscoveryNewsResultsRoute:
+    AuthenticatedLeadDiscoveryNewsResultsRoute,
+  AuthenticatedLeadDiscoveryNewsSourcesRoute:
+    AuthenticatedLeadDiscoveryNewsSourcesRoute,
+  AuthenticatedLeadDiscoveryResultsRoute:
+    AuthenticatedLeadDiscoveryResultsRoute,
 }
 
-const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AppRoute: AppRouteWithChildren,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AuthRoute: AuthRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

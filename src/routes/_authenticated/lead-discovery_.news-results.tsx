@@ -15,7 +15,7 @@ import { ShowLeadsCta } from "@/components/lead-discovery/group-parts";
 import { CollapsibleSection } from "@/components/lead-discovery/collapsible-section";
 import { LeadGroup, useLeadActions, type LeadRow } from "@/components/lead-discovery/lead-group";
 
-export const Route = createFileRoute("/_app/lead-discovery_/news-results")({
+export const Route = createFileRoute("/_authenticated/lead-discovery_/news-results")({
   head: () => ({ meta: [{ title: "News source results — Wavelength" }] }),
   component: NewsResultsPage,
 });

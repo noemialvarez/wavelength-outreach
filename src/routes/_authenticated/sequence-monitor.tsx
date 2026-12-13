@@ -16,7 +16,7 @@ import { StatusBadge } from "@/components/status-badge";
 import { cn } from "@/lib/utils";
 import api from "@/lib/api";
 
-export const Route = createFileRoute("/_app/sequence-monitor")({
+export const Route = createFileRoute("/_authenticated/sequence-monitor")({
   head: () => ({ meta: [{ title: "Sequence Monitor — Wavelength" }] }),
   component: SequenceMonitorPage,
 });

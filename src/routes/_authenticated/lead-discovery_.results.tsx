@@ -17,7 +17,7 @@ import { LinkedinFollowUp } from "@/components/lead-discovery/linkedin-follow-up
 import { CollapsibleSection } from "@/components/lead-discovery/collapsible-section";
 import { LeadGroup, useLeadActions, type LeadRow } from "@/components/lead-discovery/lead-group";
 
-export const Route = createFileRoute("/_app/lead-discovery_/results")({
+export const Route = createFileRoute("/_authenticated/lead-discovery_/results")({
   head: () => ({ meta: [{ title: "Leads Results — Wavelength" }] }),
   component: LeadResultsPage,
 });
