@@ -17,6 +17,7 @@ import { StatusBadge } from "@/components/status-badge";
 import { GroupTitle, ShowMoreToggle, PREVIEW_COUNT } from "@/components/lead-discovery/group-parts";
 import { errorMessage } from "@/lib/contacts";
 import api from "@/lib/api";
+import { useCreateDraft } from "@/hooks/use-create-draft";
 
 type NameEmailLead = {
   id: string;
@@ -65,10 +66,11 @@ export function NameEmailLeads() {
     onError: () => toast.error("Failed to delete lead"),
   });
 
+  const createDraft = useCreateDraft();
   const writeDraft = async (l: NameEmailLead) => {
     setDraftingIds((prev) => new Set(prev).add(l.id));
     try {
-      await api.post("/api/outreach/draft", { lead_id: l.id });
+      await createDraft({ lead_id: l.id, company: l.company });
       setDraftedIds((prev) => new Set(prev).add(l.id));
       queryClient.invalidateQueries({ queryKey: ["drafts"] });
       toast.success(`Draft written for ${l.name}`, {

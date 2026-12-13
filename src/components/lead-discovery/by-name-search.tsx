@@ -27,6 +27,7 @@ import { CollapsibleSection } from "@/components/lead-discovery/collapsible-sect
 import { store, useStore, uid } from "@/lib/store";
 import { errorMessage } from "@/lib/contacts";
 import api from "@/lib/api";
+import { useCreateDraft } from "@/hooks/use-create-draft";
 
 type NameCandidate = {
   id: string;
@@ -222,10 +223,11 @@ export function ByNameSearch() {
   const saveEmail = (id: string, email: string) =>
     api.patch(`/api/leads/${id}`, { email }).catch(() => toast.error("Failed to save email"));
 
+  const createDraft = useCreateDraft();
   const writeDraft = async (r: EmailResult) => {
     setDraftingIds((prev) => new Set(prev).add(r.id));
     try {
-      await api.post("/api/outreach/draft", { lead_id: r.id });
+      await createDraft({ lead_id: r.id, company: r.company });
       setEmailResults((prev) => prev.map((x) => (x.id === r.id ? { ...x, drafted: true } : x)));
       queryClient.invalidateQueries({ queryKey: ["drafts"] });
       toast.success(`Draft written for ${r.name}`, {

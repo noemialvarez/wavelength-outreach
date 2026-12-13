@@ -5,3 +5,4 @@
 - Hub data is never written into `src/lib/store.ts`; the saved ICP there is the fallback when the hub is unavailable.
 - Lead Discovery keeps editable hub text, company names and filters in component state; only explicit reset replaces edits with fresh hub data. Why: targeting overrides belong to one search and must not persist or mutate the hub.
 - Drafting stays on the external Wavelength server (`/api/outreach/draft`); the app passes `hub_context` and `hub_run_id` and logs the result to the hub only when the draft response carries `hub_context_used: true`. Nothing is sent automatically.
+- Every draft is created through `useCreateDraft` (`src/hooks/use-create-draft.ts`, logic in `src/lib/outreach-draft.ts`); no other file posts to the draft endpoint. Why: hub-aware drafting must behave the same wherever a draft starts; `src/test/outreach-draft.test.ts` enforces it.

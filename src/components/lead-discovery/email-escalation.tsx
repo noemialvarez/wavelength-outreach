@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/table";
 import { EmptyState } from "@/components/empty-state";
 import api from "@/lib/api";
+import { useCreateDraft } from "@/hooks/use-create-draft";
 
 type EscalationLead = {
   id: string;
@@ -70,8 +71,10 @@ export function EmailEscalation() {
     },
   });
 
+  const createDraft = useCreateDraft();
   const generateDraftMutation = useMutation({
-    mutationFn: (lead_id: string) => api.post("/api/outreach/draft", { lead_id }),
+    mutationFn: (lead_id: string) =>
+      createDraft({ lead_id, company: leads.find((l) => l.id === lead_id)?.company }),
     onSuccess: () => {
       toast.success("Draft generated");
       queryClient.invalidateQueries({ queryKey: ["drafts", "email-escalation"] });
