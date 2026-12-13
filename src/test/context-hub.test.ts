@@ -70,3 +70,38 @@ describe("search-only hub values", () => {
     expect(findHubCompany(companies, "bloom")?.name).toBe("Bloom");
   });
 });
+
+
+describe("normalized company matching", () => {
+  it("matches DocBox AG to the docbox alias", () => {
+    const docbox = { ...company("Document Box", "target"), aliases: ["docbox"] };
+    expect(findHubCompany([docbox], "DocBox AG")).toBe(docbox);
+  });
+  it("matches Spitch AG to Spitch", () => {
+    const spitch = company("Spitch", "target");
+    expect(findHubCompany([spitch], "Spitch AG")).toBe(spitch);
+  });
+  it("does not match Bloom Labs, Inc. to Bloom", () => {
+    expect(findHubCompany([company("Bloom", "target")], "Bloom Labs, Inc.")).toBeUndefined();
+    expect(findHubCompany([company("Bloom Labs, Inc.", "target")], "Bloom")).toBeUndefined();
+  });
+  it.each(["ag", "gmbh", "sa", "sàrl", "sarl", "sagl", "ltd", "limited", "inc", "llc", "plc", "bv", "nv", "se", "oy", "ab", "as", "co", "corp", "corporation"])("ignores trailing %s on either side", (suffix) => {
+    const hub = company("Spitch", "target");
+    expect(findHubCompany([hub], `Spitch ${suffix}`)).toBe(hub);
+    expect(findHubCompany([company(`Spitch ${suffix}`, "target")], "Spitch")?.name).toBe(`Spitch ${suffix}`);
+  });
+  it("ignores accents, punctuation, case and repeated whitespace", () => {
+    const hub = company("Café DocBox", "target");
+    expect(findHubCompany([hub], `  CAFÉ   "Doc-Box", &. AG  `)).toBe(hub);
+  });
+  it("normalizes aliases on both sides", () => {
+    const hub = { ...company("Document Box", "target"), aliases: ["DócBox, AG"] };
+    expect(findHubCompany([hub], "docbox")).toBe(hub);
+  });
+  it("keeps legal-form words within the name and never matches empty names", () => {
+    expect(findHubCompany([company("AG Labs", "target")], "Labs")).toBeUndefined();
+    expect(findHubCompany([company("Bloom", "target")], "Bloomberg")).toBeUndefined();
+    expect(findHubCompany([company("AG", "target")], "AG")).toBeUndefined();
+    expect(findHubCompany([company("", "target")], " , & ")).toBeUndefined();
+  });
+});

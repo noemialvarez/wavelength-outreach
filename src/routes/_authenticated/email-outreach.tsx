@@ -11,10 +11,27 @@ import { Textarea } from "@/components/ui/textarea";
 import { EmptyState } from "@/components/empty-state";
 import api from "@/lib/api";
 import { useCreateDraft } from "@/hooks/use-create-draft";
+import { useDraftLanguage } from "@/hooks/use-draft-language";
+import { DraftLanguageChoice } from "@/components/draft-language-choice";
 import { useStore, store } from "@/lib/store";
 
 export const Route = createFileRoute("/_authenticated/email-outreach")({
-  head: () => ({ meta: [{ title: "Email Outreach — Wavelength" }] }),
+  head: () => ({
+    meta: [
+      { title: "Email Outreach — Wavelength" },
+      {
+        name: "description",
+        content: "Create, review and refine English or German outreach drafts in Wavelength.",
+      },
+      { property: "og:title", content: "Email Outreach — Wavelength" },
+      {
+        property: "og:description",
+        content: "Create, review and refine English or German outreach drafts in Wavelength.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: EmailOutreachPage,
 });
 
@@ -44,7 +61,9 @@ function EmailOutreachPage() {
   const lemlistCampaignId = useStore((s) => s.emailSettings.lemlistCampaignId);
   const [uploadedFilename, setUploadedFilename] = useState<string | null>(null);
   // localDrafts: per-draft edits keyed by draft id
-  const [localDrafts, setLocalDrafts] = useState<Record<string, { subject: string; body: string }>>({});
+  const [localDrafts, setLocalDrafts] = useState<Record<string, { subject: string; body: string }>>(
+    {},
+  );
   // activeDraft: which draft id is selected per lead group
   const [activeDraft, setActiveDraft] = useState<Record<string, string>>({});
 
@@ -63,13 +82,17 @@ function EmailOutreachPage() {
   const { data: drafts = [], isLoading } = useQuery<Draft[]>({
     queryKey: ["drafts"],
     queryFn: () =>
-      api.get("/api/outreach/drafts", { params: { status: "draft", limit: 100 } }).then((r) => r.data.data ?? []),
+      api
+        .get("/api/outreach/drafts", { params: { status: "draft", limit: 100 } })
+        .then((r) => r.data.data ?? []),
   });
 
   const { data: approvedLeads = [] } = useQuery({
     queryKey: ["leads", "Approved"],
     queryFn: () =>
-      api.get("/api/leads", { params: { status: "Approved", limit: 100 } }).then((r) => r.data.data ?? []),
+      api
+        .get("/api/leads", { params: { status: "Approved", limit: 100 } })
+        .then((r) => r.data.data ?? []),
   });
 
   // Group drafts by lead, preserving insertion order
@@ -93,7 +116,8 @@ function EmailOutreachPage() {
       ? activeDraft[group.lead_id]
       : group.drafts[0]?.id;
 
-  const getEdited = (draft: Draft) => localDrafts[draft.id] ?? { subject: draft.subject, body: draft.body };
+  const getEdited = (draft: Draft) =>
+    localDrafts[draft.id] ?? { subject: draft.subject, body: draft.body };
 
   // Upload positioning file
   const uploadMutation = useMutation({
@@ -111,7 +135,9 @@ function EmailOutreachPage() {
       queryClient.invalidateQueries({ queryKey: ["positioning"] });
     },
     onError: (err: unknown) => {
-      const msg = (err as { response?: { data?: { error?: string } } })?.response?.data?.error ?? "Upload failed";
+      const msg =
+        (err as { response?: { data?: { error?: string } } })?.response?.data?.error ??
+        "Upload failed";
       toast.error(msg);
     },
   });
@@ -120,7 +146,8 @@ function EmailOutreachPage() {
     mutationFn: (id: string) => api.put("/api/outreach/settings", { lemlist_campaign_id: id }),
     onSuccess: () => toast.success("Campaign ID saved"),
     onError: (err: unknown) => {
-      const serverMsg = (err as { response?: { data?: { error?: string } } })?.response?.data?.error;
+      const serverMsg = (err as { response?: { data?: { error?: string } } })?.response?.data
+        ?.error;
       const status = (err as { response?: { status?: number } })?.response?.status;
       const msg = serverMsg ?? (err as Error)?.message ?? "Unknown error";
       console.error("[saveCampaignId] failed", { status, msg, err });
@@ -139,15 +166,19 @@ function EmailOutreachPage() {
 
   // Hub-aware drafting, shared with every other place that writes a draft.
   const createDraft = useCreateDraft();
+  const { language, setLanguage } = useDraftLanguage();
 
   const generateDraftMutation = useMutation({
-    mutationFn: (input: { lead_id: string; company?: string | undefined }) => createDraft(input),
+    mutationFn: (input: { lead_id: string; company?: string | undefined }) =>
+      createDraft({ ...input, language }),
     onSuccess: () => {
       toast.success("Draft generated");
       queryClient.invalidateQueries({ queryKey: ["drafts"] });
     },
     onError: (err: unknown) => {
-      const msg = (err as { response?: { data?: { error?: string } } })?.response?.data?.error ?? "Failed to generate draft";
+      const msg =
+        (err as { response?: { data?: { error?: string } } })?.response?.data?.error ??
+        "Failed to generate draft";
       toast.error(msg);
     },
   });
@@ -178,7 +209,9 @@ function EmailOutreachPage() {
       queryClient.invalidateQueries({ queryKey: ["leads"] });
     },
     onError: (err: unknown) => {
-      const msg = (err as { response?: { data?: { error?: string } } })?.response?.data?.error ?? "Approval failed";
+      const msg =
+        (err as { response?: { data?: { error?: string } } })?.response?.data?.error ??
+        "Approval failed";
       toast.error(msg);
     },
   });
@@ -231,7 +264,11 @@ function EmailOutreachPage() {
                   disabled={uploadMutation.isPending}
                 >
                   <Upload className="mr-1.5 h-3.5 w-3.5" />
-                  {uploadMutation.isPending ? "Extracting…" : uploadedFilename ? "Replace file" : "Upload PDF / DOCX"}
+                  {uploadMutation.isPending
+                    ? "Extracting…"
+                    : uploadedFilename
+                      ? "Replace file"
+                      : "Upload PDF / DOCX"}
                 </Button>
                 <input
                   ref={fileInputRef}
@@ -290,20 +327,30 @@ function EmailOutreachPage() {
           <h2 className="mb-3 text-base font-semibold">Approved — no draft yet</h2>
           <div className="space-y-2">
             {leadsWithoutDraft.map((l: { id: string; name: string; company: string }) => (
-              <div key={l.id} className="flex items-center justify-between rounded-md border px-4 py-3">
+              <div
+                key={l.id}
+                className="flex items-center justify-between rounded-md border px-4 py-3"
+              >
                 <div>
                   <span className="font-medium">{l.name}</span>
                   <span className="ml-2 text-sm text-muted-foreground">· {l.company}</span>
                 </div>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => generateDraftMutation.mutate({ lead_id: l.id, company: l.company })}
-                  disabled={generateDraftMutation.isPending}
-                >
-                  <RefreshCw className={`mr-1.5 h-3.5 w-3.5 ${generateDraftMutation.isPending ? "animate-spin" : ""}`} />
-                  {generateDraftMutation.isPending ? "Drafting…" : "Generate draft"}
-                </Button>
+                <div className="flex items-center gap-2">
+                  <DraftLanguageChoice language={language} onChange={setLanguage} name={l.name} />
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() =>
+                      generateDraftMutation.mutate({ lead_id: l.id, company: l.company })
+                    }
+                    disabled={generateDraftMutation.isPending}
+                  >
+                    <RefreshCw
+                      className={`mr-1.5 h-3.5 w-3.5 ${generateDraftMutation.isPending ? "animate-spin" : ""}`}
+                    />
+                    {generateDraftMutation.isPending ? "Drafting…" : "Generate draft"}
+                  </Button>
+                </div>
               </div>
             ))}
           </div>
@@ -356,7 +403,9 @@ function EmailOutreachPage() {
                     {group.drafts.map((d, i) => (
                       <button
                         key={d.id}
-                        onClick={() => setActiveDraft((prev) => ({ ...prev, [group.lead_id]: d.id }))}
+                        onClick={() =>
+                          setActiveDraft((prev) => ({ ...prev, [group.lead_id]: d.id }))
+                        }
                         className={`rounded px-3 py-1 text-sm font-medium transition-colors ${
                           d.id === activeDraftId
                             ? "bg-foreground text-background"
@@ -397,15 +446,27 @@ function EmailOutreachPage() {
 
                 {/* Actions */}
                 <div className="mt-4 flex items-center justify-between">
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => generateDraftMutation.mutate({ lead_id: group.lead_id, company: group.lead?.company })}
-                    disabled={generateDraftMutation.isPending}
-                  >
-                    <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
-                    {hasMultiple ? "Generate another" : "Regenerate"}
-                  </Button>
+                  <div className="flex items-center gap-2">
+                    <DraftLanguageChoice
+                      language={language}
+                      onChange={setLanguage}
+                      name={group.lead?.name ?? group.lead_id}
+                    />
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() =>
+                        generateDraftMutation.mutate({
+                          lead_id: group.lead_id,
+                          company: group.lead?.company,
+                        })
+                      }
+                      disabled={generateDraftMutation.isPending}
+                    >
+                      <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
+                      {hasMultiple ? "Generate another" : "Regenerate"}
+                    </Button>
+                  </div>
 
                   <div className="flex gap-2">
                     <Button
@@ -442,4 +503,3 @@ function EmailOutreachPage() {
     </div>
   );
 }
-

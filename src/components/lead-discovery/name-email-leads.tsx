@@ -18,6 +18,8 @@ import { GroupTitle, ShowMoreToggle, PREVIEW_COUNT } from "@/components/lead-dis
 import { errorMessage } from "@/lib/contacts";
 import api from "@/lib/api";
 import { useCreateDraft } from "@/hooks/use-create-draft";
+import { useDraftLanguage } from "@/hooks/use-draft-language";
+import { DraftLanguageChoice } from "@/components/draft-language-choice";
 
 type NameEmailLead = {
   id: string;
@@ -67,10 +69,11 @@ export function NameEmailLeads() {
   });
 
   const createDraft = useCreateDraft();
+  const { language, setLanguage } = useDraftLanguage();
   const writeDraft = async (l: NameEmailLead) => {
     setDraftingIds((prev) => new Set(prev).add(l.id));
     try {
-      await createDraft({ lead_id: l.id, company: l.company });
+      await createDraft({ lead_id: l.id, company: l.company, language });
       setDraftedIds((prev) => new Set(prev).add(l.id));
       queryClient.invalidateQueries({ queryKey: ["drafts"] });
       toast.success(`Draft written for ${l.name}`, {
@@ -151,7 +154,8 @@ export function NameEmailLeads() {
                   {l.created_at?.slice(0, 10)}
                 </TableCell>
                 <TableCell className="text-right">
-                  <div className="flex justify-end gap-1.5">
+                  <div className="flex items-center justify-end gap-1.5">
+                    <DraftLanguageChoice language={language} onChange={setLanguage} name={l.name} />
                     <Button
                       size="sm"
                       variant="outline"

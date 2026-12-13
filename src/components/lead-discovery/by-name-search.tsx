@@ -28,6 +28,8 @@ import { store, useStore, uid } from "@/lib/store";
 import { errorMessage } from "@/lib/contacts";
 import api from "@/lib/api";
 import { useCreateDraft } from "@/hooks/use-create-draft";
+import { useDraftLanguage } from "@/hooks/use-draft-language";
+import { DraftLanguageChoice } from "@/components/draft-language-choice";
 
 type NameCandidate = {
   id: string;
@@ -224,10 +226,11 @@ export function ByNameSearch() {
     api.patch(`/api/leads/${id}`, { email }).catch(() => toast.error("Failed to save email"));
 
   const createDraft = useCreateDraft();
+  const { language, setLanguage } = useDraftLanguage();
   const writeDraft = async (r: EmailResult) => {
     setDraftingIds((prev) => new Set(prev).add(r.id));
     try {
-      await createDraft({ lead_id: r.id, company: r.company });
+      await createDraft({ lead_id: r.id, company: r.company, language });
       setEmailResults((prev) => prev.map((x) => (x.id === r.id ? { ...x, drafted: true } : x)));
       queryClient.invalidateQueries({ queryKey: ["drafts"] });
       toast.success(`Draft written for ${r.name}`, {
@@ -630,7 +633,12 @@ export function ByNameSearch() {
                       />
                     </TableCell>
                     <TableCell className="text-right">
-                      <div className="flex justify-end gap-1.5">
+                      <div className="flex items-center justify-end gap-1.5">
+                        <DraftLanguageChoice
+                          language={language}
+                          onChange={setLanguage}
+                          name={r.name}
+                        />
                         <Button
                           size="sm"
                           variant="outline"

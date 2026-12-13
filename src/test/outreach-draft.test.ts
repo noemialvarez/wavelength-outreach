@@ -30,6 +30,7 @@ describe("shared draft creation", () => {
     await createDraft(deps, { lead_id: "l1", company: "bloom" });
     expect(deps.post).toHaveBeenCalledWith({
       lead_id: "l1",
+      language: "en",
       hub_context: "hub text",
       hub_run_id: "run_1",
     });
@@ -50,14 +51,41 @@ describe("shared draft creation", () => {
     const deps = setup({ data: { body: "Hi", hub_context_used: true } });
     await createDraft(deps, { lead_id: "l2", company: "New Company" });
     expect(deps.fetchHubContext).not.toHaveBeenCalled();
-    expect(deps.post).toHaveBeenCalledWith({ lead_id: "l2" });
+    expect(deps.post).toHaveBeenCalledWith({ lead_id: "l2", language: "en" });
     expect(deps.logHubRun).not.toHaveBeenCalled();
   });
 
   it("drafts without hub context when the hub does not answer", async () => {
     const deps = setup({ data: { body: "Hi" } }, false);
     await createDraft(deps, { lead_id: "l1", company: "Bloom" });
-    expect(deps.post).toHaveBeenCalledWith({ lead_id: "l1" });
+    expect(deps.post).toHaveBeenCalledWith({ lead_id: "l1", language: "en" });
+  });
+});
+
+describe("draft language", () => {
+  it.each(["en", "de"] as const)("passes %s to both services for a normalized hub match", async (language) => {
+    const deps = setup({ data: { body: "Draft", hub_context_used: true } });
+    await createDraft(deps, { lead_id: "l1", company: "Bloom AG", language });
+    expect(deps.fetchHubContext).toHaveBeenCalledWith({ data: { language, company: "Bloom", channel: "email" } });
+    expect(deps.post).toHaveBeenCalledWith({ lead_id: "l1", language, hub_context: "hub text", hub_run_id: "run_1" });
+  });
+  it("defaults both services to English", async () => {
+    const deps = setup({ data: { body: "Draft" } });
+    await createDraft(deps, { lead_id: "l1", company: "Bloom" });
+    expect(deps.fetchHubContext).toHaveBeenCalledWith({ data: { language: "en", company: "Bloom", channel: "email" } });
+    expect(deps.post).toHaveBeenCalledWith({ lead_id: "l1", language: "en", hub_context: "hub text", hub_run_id: "run_1" });
+  });
+  it.each(["en", "de"] as const)("passes %s without context for a non-hub company", async (language) => {
+    const deps = setup({ data: { body: "Draft", hub_context_used: true } });
+    await createDraft(deps, { lead_id: "l2", company: "Bloom Labs, Inc.", language });
+    expect(deps.fetchHubContext).not.toHaveBeenCalled();
+    expect(deps.post).toHaveBeenCalledWith({ lead_id: "l2", language });
+    expect(deps.logHubRun).not.toHaveBeenCalled();
+  });
+  it("keeps German when the hub is unavailable", async () => {
+    const deps = setup({ data: { body: "Draft" } }, false);
+    await createDraft(deps, { lead_id: "l1", company: "Bloom", language: "de" });
+    expect(deps.post).toHaveBeenCalledWith({ lead_id: "l1", language: "de" });
   });
 });
 
@@ -75,7 +103,10 @@ describe("where drafts are created", () => {
     const code = read(rel);
     expect(code).toContain('from "@/hooks/use-create-draft"');
     expect(code).toMatch(/const createDraft = useCreateDraft\(\)/);
-    expect(code).toMatch(/createDraft\(\s*\{?\s*(lead_id|input)/);
+    expect(code).toMatch(/createDraft\(/);
+    expect(code).toContain("useDraftLanguage()");
+    expect(code).toContain("<DraftLanguageChoice");
+    expect(code).toMatch(/createDraft\(\{[^}]*language/s);
   });
 
   it("no file other than the shared function reaches the draft endpoint", () => {

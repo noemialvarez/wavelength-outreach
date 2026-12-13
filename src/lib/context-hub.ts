@@ -23,9 +23,7 @@ export type HubProofPoint = {
   tags: string[];
 };
 
-export type HubTargeting =
-  | { ok: true; facts: HubFact[]; companies: HubCompany[] }
-  | { ok: false };
+export type HubTargeting = { ok: true; facts: HubFact[]; companies: HubCompany[] } | { ok: false };
 
 export type HubSearchValues = { icpText: string; companyText: string };
 
@@ -38,7 +36,14 @@ export function hubSearchValues(facts: HubFact[], companies: HubCompany[]): HubS
 }
 
 export function searchCompanyNames(text: string): string[] {
-  return [...new Set(text.split(/[,\n]/).map((name) => name.trim()).filter(Boolean))];
+  return [
+    ...new Set(
+      text
+        .split(/[,\n]/)
+        .map((name) => name.trim())
+        .filter(Boolean),
+    ),
+  ];
 }
 
 export function searchValuesChanged(values: HubSearchValues, baseline: HubSearchValues): boolean {
@@ -61,12 +66,29 @@ export function resolveCompanyNames(hub: HubTargeting | undefined, saved: string
   return hub?.ok ? targetCompanyNames(hub.companies) : saved;
 }
 
-/** Is this company in the hub list (by name or alias, ignoring case)? */
+/** Remove cosmetic differences and trailing legal forms, never business-name words. */
+export function normalizeCompanyName(name: string): string {
+  return name
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .replace(/[\p{P}&]/gu, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(
+      /(?:^| )(?:ag|gmbh|sa|sarl|sagl|ltd|limited|inc|llc|plc|bv|nv|se|oy|ab|as|co|corp|corporation)$/,
+      "",
+    )
+    .trim();
+}
+
+/** Equal normalized company names or aliases only; no partial matches. */
 export function findHubCompany(companies: HubCompany[], name: string): HubCompany | undefined {
-  const n = name.trim().toLowerCase();
+  const n = normalizeCompanyName(name);
   if (!n) return undefined;
   return companies.find(
-    (c) => c.name.toLowerCase() === n || c.aliases.some((a) => a.toLowerCase() === n),
+    (c) =>
+      normalizeCompanyName(c.name) === n || c.aliases.some((a) => normalizeCompanyName(a) === n),
   );
 }
 

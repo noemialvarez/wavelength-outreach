@@ -16,6 +16,8 @@ import {
 import { EmptyState } from "@/components/empty-state";
 import api from "@/lib/api";
 import { useCreateDraft } from "@/hooks/use-create-draft";
+import { useDraftLanguage } from "@/hooks/use-draft-language";
+import { DraftLanguageChoice } from "@/components/draft-language-choice";
 
 type EscalationLead = {
   id: string;
@@ -72,9 +74,10 @@ export function EmailEscalation() {
   });
 
   const createDraft = useCreateDraft();
+  const { language, setLanguage } = useDraftLanguage();
   const generateDraftMutation = useMutation({
     mutationFn: (lead_id: string) =>
-      createDraft({ lead_id, company: leads.find((l) => l.id === lead_id)?.company }),
+      createDraft({ lead_id, company: leads.find((l) => l.id === lead_id)?.company, language }),
     onSuccess: () => {
       toast.success("Draft generated");
       queryClient.invalidateQueries({ queryKey: ["drafts", "email-escalation"] });
@@ -174,19 +177,26 @@ export function EmailEscalation() {
                         </div>
                       </TableCell>
                       <TableCell className="text-right">
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          disabled={
-                            !email ||
-                            (generateDraftMutation.isPending &&
-                              generateDraftMutation.variables === l.id)
-                          }
-                          onClick={() => generateDraftMutation.mutate(l.id)}
-                        >
-                          <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
-                          {draftFor(l.id) ? "Regenerate email" : "Draft email"}
-                        </Button>
+                        <div className="flex items-center justify-end gap-2">
+                          <DraftLanguageChoice
+                            language={language}
+                            onChange={setLanguage}
+                            name={l.name}
+                          />
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={
+                              !email ||
+                              (generateDraftMutation.isPending &&
+                                generateDraftMutation.variables === l.id)
+                            }
+                            onClick={() => generateDraftMutation.mutate(l.id)}
+                          >
+                            <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
+                            {draftFor(l.id) ? "Regenerate email" : "Draft email"}
+                          </Button>
+                        </div>
                       </TableCell>
                     </TableRow>
                   );

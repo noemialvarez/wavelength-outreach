@@ -7,8 +7,18 @@ import { findHubCompany, hubContextUsed, type HubCompany } from "./context-hub";
 /** The drafting endpoint on the Wavelength server. Only `useCreateDraft` may post to it. */
 export const DRAFT_ENDPOINT = "/api/outreach/draft";
 
-export type DraftInput = { lead_id: string; company?: string | null | undefined };
-export type DraftRequest = { lead_id: string; hub_context?: string; hub_run_id?: string };
+export type DraftLanguage = "en" | "de";
+export type DraftInput = {
+  lead_id: string;
+  company?: string | null | undefined;
+  language?: DraftLanguage;
+};
+export type DraftRequest = {
+  lead_id: string;
+  language: DraftLanguage;
+  hub_context?: string;
+  hub_run_id?: string;
+};
 export type DraftResponse = { data?: unknown };
 
 type HubContextResult = { ok: true; runId: string; text: string } | { ok: false; error?: string };
@@ -31,14 +41,14 @@ export type DraftDeps = {
 };
 
 export async function createDraft(deps: DraftDeps, input: DraftInput): Promise<DraftResponse> {
-  const { lead_id, company } = input;
+  const { lead_id, company, language = "en" } = input;
   const hubCompany = company ? findHubCompany(deps.companies, company) : undefined;
-  if (!hubCompany) return deps.post({ lead_id });
+  if (!hubCompany) return deps.post({ lead_id, language });
   const ctx = await deps
-    .fetchHubContext({ data: { language: "en", company: hubCompany.name, channel: "email" } })
+    .fetchHubContext({ data: { language, company: hubCompany.name, channel: "email" } })
     .catch(() => null);
-  if (!ctx?.ok) return deps.post({ lead_id });
-  const res = await deps.post({ lead_id, hub_context: ctx.text, hub_run_id: ctx.runId });
+  if (!ctx?.ok) return deps.post({ lead_id, language });
+  const res = await deps.post({ lead_id, language, hub_context: ctx.text, hub_run_id: ctx.runId });
   const outer = (res.data ?? {}) as Record<string, unknown>;
   const d = (outer["data"] ?? outer) as Record<string, unknown>;
   const body = typeof d["body"] === "string" ? d["body"] : "";
